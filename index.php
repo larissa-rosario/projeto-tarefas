@@ -47,6 +47,12 @@ $tarefas = $stmt->fetchAll();
                             <td><?= date('d/m/Y H:i', strtotime($t['criada_em'])) ?></td>
                             <td>
                                 <a href="editar.php?id=<?= $t['id'] ?>">Editar</a>
+                                
+                                <form action="excluir.php" method="post" class="form-excluir"
+                                    onsubmit="return confirm('Excluir esta tarefa?');">
+                                    <input type="hidden" name="id" value="<?= $t['id'] ?>">
+                                    <button type="submit">Excluir</button>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; ?>
