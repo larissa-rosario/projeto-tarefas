@@ -22,34 +22,31 @@ if (!$tarefa) {
 
 $erros = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $titulo = trim($_POST['titulo'] ?? '');
-    $descricao = trim($_POST['descricao'] ?? '');
-    $status = $_POST['status'] ?? '';
+    $tarefa['titulo'] = trim($_POST['titulo'] ?? '');
+    $tarefa['descricao'] = trim($_POST['descricao'] ?? '');
+    $tarefa['status'] = $_POST['status'] ?? 'pendente';
 
-    if (empty($titulo)) $erros[] = "Título é obrigatório";
-    if (empty($descricao)) $erros[] = "Descrição é obrigatória";
-    if (!in_array($status, ['pendente', 'em_andamento', 'concluida'])) {
-        $erros[] = "Status inválido";
+    if ($tarefa['titulo'] === '') {
+        $erros[] = 'Informe o título da tarefa.';
     }
 
-    if (empty($erros)) {
-        $stmt = $pdo->prepare('UPDATE tarefas SET titulo = :titulo, descricao = :descricao, status = :status WHERE id = :id');
+    if (count($erros) === 0) {
+        $sql = 'UPDATE tarefas
+                SET titulo = :titulo, descricao = :descricao, status = :status
+                WHERE id = :id';
+        
+        $stmt = $pdo->prepare($sql);
         $stmt->execute([
-            'titulo' => $titulo,
-            'descricao' => $descricao,
-            'status' => $status,
-            'id' => $id
+            ':titulo' => $tarefa['titulo'],
+            ':descricao' => $tarefa['descricao'],
+            ':status' => $tarefa['status'],
+            ':id' => $id,
         ]);
+
         header('Location: index.php');
         exit;
     }
 }
-
-$rotulos = [
-    'pendente'     => 'Pendente',
-    'em_andamento' => 'Em andamento',
-    'concluida'    => 'Concluída',
-];
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -64,42 +61,33 @@ $rotulos = [
         <h1>Editar Tarefa</h1>
 
         <?php if (!empty($erros)): ?>
-            <ul style="color: red;">
-                <?php foreach ($erros as $erro): ?>
-                    <li><?= htmlspecialchars($erro) ?></li>
-                <?php endforeach; ?>
-            </ul>
+            <?php foreach ($erros as $erro): ?>
+                <p><strong><?= htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') ?></strong></p>
+            <?php endforeach; ?>
         <?php endif; ?>
 
-        <form method="POST">
+        <form method="post" action="editar.php">
             <input type="hidden" name="id" value="<?= $tarefa['id'] ?>">
-            
-            <div>
-                <label>Título:</label>
-                <input type="text" name="titulo" value="<?= htmlspecialchars($tarefa['titulo']) ?>" required>
-            </div>
 
-            <div>
-                <label>Descrição:</label>
-                <textarea name="descricao" required><?= htmlspecialchars($tarefa['descricao']) ?></textarea>
-            </div>
+            <label for="titulo">Título:</label>
+            <input type="text" id="titulo" name="titulo" maxlength="100" required
+                value="<?= htmlspecialchars($tarefa['titulo'], ENT_QUOTES, 'UTF-8') ?>">
 
-            <div>
-                <label>Status:</label>
-                <select name="status">
-                    <?php foreach ($rotulos as $valor => $nome): ?>
-                        <option value="<?= $valor ?>" 
-                            <?= $tarefa['status'] === $valor ? 'selected' : '' ?>>
-                            <?= $nome ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
+            <label for="descricao">Descrição:</label>
+            <textarea id="descricao" name="descricao" rows="4" required><?=
+                htmlspecialchars($tarefa['descricao'] ?? '', ENT_QUOTES, 'UTF-8')
+            ?></textarea>
 
-            <button type="submit">Salvar Alterações</button>
+            <label for="status">Status:</label>
+            <select id="status" name="status">
+                <option value="pendente" <?= $tarefa['status'] === 'pendente' ? 'selected' : '' ?>>Pendente</option>
+                <option value="em_andamento" <?= $tarefa['status'] === 'em_andamento' ? 'selected' : '' ?>>Em andamento</option>
+                <option value="concluida" <?= $tarefa['status'] === 'concluida' ? 'selected' : '' ?>>Concluída</option>
+            </select>
+
+            <button type="submit">Salvar alterações</button>
+            <a href="index.php">Cancelar</a>
         </form>
-
-        <p><a href="index.php">← Voltar para a lista</a></p>
     </main>
 </body>
 </html>
