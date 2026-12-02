@@ -1,12 +1,12 @@
 <?php
 require __DIR__ . '/config/database.php';
- 
+
 $rotulos = [
     'pendente'     => 'Pendente',
     'em_andamento' => 'Em andamento',
     'concluida'    => 'Concluída',
 ];
- 
+
 $stmt = $pdo->query('SELECT id, titulo, descricao, status, criada_em FROM tarefas ORDER BY id DESC');
 $tarefas = $stmt->fetchAll();
 ?>
@@ -22,7 +22,7 @@ $tarefas = $stmt->fetchAll();
     <main class="container">
         <h1>Minhas tarefas</h1>
         <p><a class="botao" href="criar.php">Nova tarefa</a></p>
- 
+
         <?php if (count($tarefas) === 0): ?>
             <p>Nenhuma tarefa cadastrada.</p>
         <?php else: ?>
@@ -34,6 +34,7 @@ $tarefas = $stmt->fetchAll();
                         <th>Descrição</th>
                         <th>Status</th>
                         <th>Criada em</th>
+                        <th>Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -44,6 +45,9 @@ $tarefas = $stmt->fetchAll();
                             <td><?= htmlspecialchars($t['descricao'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= $rotulos[$t['status']] ?? $t['status'] ?></td>
                             <td><?= date('d/m/Y H:i', strtotime($t['criada_em'])) ?></td>
+                            <td>
+                                <a href="editar.php?id=<?= $t['id'] ?>">Editar</a>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
